@@ -32,6 +32,10 @@ describe("Regex", () => {
         expect(new RegExp(RegexProvider.capturePebbleVarRoot + "$").exec("{% for item in ")?.[1]).eq("")
         expect(new RegExp(RegexProvider.capturePebbleVarRoot + "$").exec("{% set x = ")?.[1]).eq("")
         expect(new RegExp(RegexProvider.capturePebbleVarRoot + "$").exec("message: condition {% if inputs. %}, expression  {{ ")?.[1]).eq("")
+        expect(new RegExp(RegexProvider.capturePebbleVarRoot + "$").exec("{{ json(inp")?.[1]).eq("inp")
+        expect(new RegExp(RegexProvider.capturePebbleVarRoot + "$").exec("{{ json(")?.[1]).eq("")
+        expect(new RegExp(RegexProvider.capturePebbleVarRoot + "$").exec("{{ fn(a, inp")?.[1]).eq("inp")
+        expect(new RegExp(RegexProvider.capturePebbleVarRoot + "$").exec("{{ fn(a(b), inp")?.[1]).eq("inp")
     })
 
     it("capture pebble var parent", () => {
@@ -69,6 +73,14 @@ describe("Regex", () => {
         nestedFieldMatcher = new RegExp(RegexProvider.capturePebbleVarParent + "$").exec("message: condition {% if inputs. %}, expression  {{ inputs.cond")
         expect(nestedFieldMatcher?.[1]).eq("inputs")
         expect(nestedFieldMatcher?.[2]).eq("cond")
+
+        nestedFieldMatcher = new RegExp(RegexProvider.capturePebbleVarParent + "$").exec("{{ json(inputs.")
+        expect(nestedFieldMatcher?.[1]).eq("inputs")
+        expect(nestedFieldMatcher?.[2]).eq("")
+
+        nestedFieldMatcher = new RegExp(RegexProvider.capturePebbleVarParent + "$").exec("{{ fn(a, outputs.task.val")
+        expect(nestedFieldMatcher?.[1]).eq("outputs.task")
+        expect(nestedFieldMatcher?.[2]).eq("val")
     })
 
     it("capture pebble function", () => {
